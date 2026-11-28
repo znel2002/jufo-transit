@@ -1378,3 +1378,49 @@ Label gibt es dort nichts mehr zu überbrücken. Nicht bewiesen.
    Anmeldetext): Netzzustand wird als **Negativbefund** berichtet, samt dieser Tabelle.
 3. Bestätigt die Regel von heute: ein Befund ist erst belastbar nach Fold-Validierung
    **mit dem endgültigen Label**.
+
+---
+
+## 2026-11-28 — Zweiter Datenstrom im Minutentakt an zwei Haltestellen
+
+**Was:** Zusätzlich zum 15-Minuten-Logger läuft ab dem 28.11.2026 ein zweiter
+Logger (`transit_logger/fine.py`, Workflow `fine-logger.yml`). Er fragt
+Zoologischer Garten (900023201) und Alexanderplatz (900100003) alle 60 Sekunden
+ab, mit 30 Minuten Vorschau, und schreibt pro 15-Minuten-Fenster eine Datei nach
+`data/fine/<UTC-Tag>/`. Geplant bis Anfang Januar 2027.
+
+**Warum:** Mit 15-Minuten-Abstand lässt sich nur für 0,37 % der Prognosen mit
+weniger als fünf Minuten Vorlauf ein späterer Vergleichswert finden. Genau diese
+letzten Minuten sind für Fahrgäste entscheidend. Stehenbleibende Countdowns,
+Sprünge und verschwindende Abfahrten passieren zwischen zwei Abfragen und sind
+im alten Datensatz nicht sichtbar. Außerdem brauche ich für die eigenen
+Zeitmessungen an der Haltestelle Daten im selben Takt.
+
+**Auswahl der Haltestellen:** Zoo hat den höchsten Busanteil, und bei Bussen
+ändern sich die Prognosen am häufigsten. Alexanderplatz hat Tram und Bus und
+liegt nah an der Schule, sodass ich dort selbst Abfahrten stoppen kann.
+
+**Neue Spalten gegenüber dem 15-Minuten-Archiv:** `station_id` und
+`station_name` (welcher Teil des Knotens, z. B. Gontardstr.), `prognosis_type`
+(Echtzeitprognose oder nur Fahrplan). Pro Abfrage steht in der `.poll.json`
+zusätzlich `realtime_updated_at` (wann die Quelle ihre Echtzeitdaten zuletzt
+aktualisiert hat) und `fetch_ms`.
+
+**Verworfen:**
+- Den Hauptlogger auf eine Minute umstellen: Die Zeitreihe seit August hätte dann
+  ab dem 28.11. einen anderen Takt, und das Repository würde um ein Vielfaches
+  schneller wachsen.
+- Eine Datei pro Abfrage: rund 1.440 Commits pro Tag.
+- Zeilen in Abfrage-Reihenfolge speichern: Sortiert nach Fahrt sind die Dateien
+  nur etwa ein Drittel so groß (gemessen: 55 kB gegenüber 18 kB pro Fenster).
+
+**Bekannte Grenzen:** Ein abgebrochenes Fenster geht ganz verloren (höchstens
+15 Minuten). Die Daten zeigen weiterhin nur, was der Betreiber meldet, nicht wann
+ein Fahrzeug tatsächlich abgefahren ist. Dafür sind die eigenen Messungen nötig.
+
+**Unterstützung:** Der Fein-Logger wurde am 28.11.2026 mit einem KI-Assistenten
+(Claude) geschrieben und eingerichtet. Die Entscheidung dafür, die Haltestellen
+und der Zeitraum gehen auf die Auswertung des bisherigen Datensatzes zurück.
+
+**Beleg:** Testlauf am 28.11.2026, 18:37–18:39 UTC: 631 Zeilen aus 6 Abfragen,
+kein Fehler, Antwortzeit rund 0,4 s.

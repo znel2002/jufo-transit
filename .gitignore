@@ -1,9 +1,11 @@
 # Ignore everything under data/ EXCEPT the committed NDJSON observations
+# (15-minute archive, GTFS-RT backup and the one-minute campaign in data/fine)
 # (the GitHub Actions backend commits those; the SQLite DB, raw archive and
 # local backups stay out of git).
 data/*
 !data/observations/
 !data/gtfsrt/
+!data/fine/
 
 __pycache__/
 *.pyc
