@@ -1,0 +1,90 @@
+name: transit-fine-logger
+
+# One-minute departure logging at two stops (Zoologischer Garten, Alexanderplatz)
+# for a short campaign, 28 Nov 2026 to early January 2027.
+#
+# Why a second workflow instead of a faster main logger: the 15-minute archive in
+# data/observations has had the same cadence since August, and it has to keep it.
+# This stream is separate (data/fine), so it can be switched off again without
+# touching the long series. To stop the campaign, disable this workflow in the
+# Actions tab or delete this file.
+#
+# Same pattern as transit-logger: one long run polls on its own clock, commits
+# every window and hands over to the next queued run. See logger.yml for the
+# measurements behind that design.
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # offset from the main logger's */15
+  workflow_dispatch: {}
+
+# Its own group: it must never queue behind, or block, the main logger.
+concurrency:
+  group: transit-fine-logger
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      - name: Poll every minute (~5h45m), committing each 15-minute window
+        run: |
+          git config user.name "transit-logger[bot]"
+          git config user.email "transit-logger@users.noreply.github.com"
+
+          push_data() {
+            git add data/fine || true
+            if git diff --cached --quiet; then
+              echo "  (no new data)"
+              return 0
+            fi
+            git commit -q -m "data: fine window $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
+            # The main logger pushes to the same branch every 15 minutes, so the
+            # remote has usually moved. Filenames never collide, so the rebase
+            # cannot conflict; it only has to be retried.
+            for attempt in 1 2 3 4 5; do
+              if git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" \
+                 && git push -q; then
+                echo "  pushed (attempt ${attempt})"
+                return 0
+              fi
+              echo "  push attempt ${attempt} failed, retrying"
+              sleep $(( (RANDOM % 10) + 5 ))
+            done
+            echo "::error::push failed after 5 attempts - this window's data is at risk"
+            return 1
+          }
+
+          deadline=$(( SECONDS + 20700 ))
+          transient=0
+          while [ "${SECONDS}" -lt "${deadline}" ]; do
+            # One call = one 15-minute window = one file. It paces itself, so
+            # there is no sleep here. A failed window must not end the run.
+            python -m transit_logger.fine || true
+            push_data || transient=$(( transient + 1 ))
+          done
+
+          git fetch -q origin "${GITHUB_REF_NAME}" 2>/dev/null || true
+          unpushed=$(git rev-list --count "origin/${GITHUB_REF_NAME}..HEAD" 2>/dev/null || echo 0)
+          if [ "${transient}" -gt 0 ]; then
+            echo "::warning::${transient} push attempt(s) failed during this run"
+          fi
+          if [ "${unpushed}" -gt 0 ]; then
+            echo "::error::${unpushed} commit(s) never reached the remote - data lost with this runner"
+            exit 1
+          fi
+          echo "all data pushed (${transient} transient push failure(s), all recovered)"
+          exit 0
