@@ -25,6 +25,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write              # to queue the next run (see logger.yml)
 
 jobs:
   poll:
@@ -39,6 +40,12 @@ jobs:
 
       - name: Install deps
         run: pip install -r requirements.txt
+
+      # Self-chaining, same as logger.yml (added 2026-12-15).
+      - name: Queue the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fine-logger.yml --ref "${GITHUB_REF_NAME}" || echo "::warning::could not queue next run"
 
       - name: Poll every minute (~5h45m), committing each 15-minute window
         run: |
@@ -88,3 +95,9 @@ jobs:
           fi
           echo "all data pushed (${transient} transient push failure(s), all recovered)"
           exit 0
+
+      - name: Queue the next run (end)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fine-logger.yml --ref "${GITHUB_REF_NAME}" || echo "::warning::could not queue next run"
