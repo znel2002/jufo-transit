@@ -10,6 +10,9 @@ data/*
 __pycache__/
 *.pyc
 .venv/
+.venv
+# the environment lives outside iCloud sync (".nosync"), .venv is a symlink to it
+.venv.nosync/
 venv/
 .DS_Store
 

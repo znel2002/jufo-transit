@@ -35,6 +35,7 @@ from pathlib import Path
 import pandas as pd
 
 import calendar_de
+import fetch_health
 import fetch_weather
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -290,6 +291,46 @@ def add_derived_weather(df: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def join_health(df: pd.DataFrame) -> pd.DataFrame:
+    """Join weekly RKI illness series on the ISO week of the planned departure.
+
+    Hypothesis (Dr. Schütze, SFZ, 15 Dec 2026): in infection waves BVG runs fewer
+    vehicles because too few spare drivers are available. Sick notes follow
+    infection with a delay, so every series is also joined one week earlier
+    (`*_lag1`). The test is on cancellations and missing trips, not only delay.
+
+    The week is taken in Berlin local time, the same clock the RKI uses for its
+    reporting weeks.
+    """
+    print("\nfetching RKI respiratory-illness data (weekly, Berlin)")
+    try:
+        weekly = fetch_health.fetch(write=True)
+    except Exception as exc:
+        print(f"  ! RKI fetch failed ({type(exc).__name__}: {exc}) -- continuing without it")
+        return df
+    if weekly.empty:
+        print("  ! no RKI data returned -- continuing without it")
+        return df
+
+    lag = weekly.copy()
+    # Shift by one calendar week via the date, not the row order, so gaps stay gaps.
+    monday = pd.to_datetime(lag.index + "-1", format="%G-W%V-%u")
+    nxt = (monday + pd.Timedelta(days=7)).isocalendar()
+    lag.index = nxt["year"].astype(str) + "-W" + nxt["week"].astype(int).map("{:02d}".format)
+    lag = lag.add_suffix("_lag1")
+    features = weekly.join(lag, how="outer")
+
+    df = df.copy()
+    local = df["planned_when"].dt.tz_convert("Europe/Berlin").dt.isocalendar()
+    df["iso_week"] = local["year"].astype(str) + "-W" + local["week"].astype(int).map("{:02d}".format)
+    merged = df.merge(features, left_on="iso_week", right_index=True, how="left")
+    matched = merged["are_berlin"].notna().mean() if "are_berlin" in merged else 0.0
+    print(f"  {weekly.shape[1]} series, {len(weekly)} weeks; "
+          f"ARE matched for {matched:.1%} of departures "
+          f"(the current week is published with a lag of a few days)")
+    return merged
+
+
 def report(df: pd.DataFrame) -> None:
     print("\n" + "=" * 62)
     print("DATA QUALITY REPORT")
@@ -337,6 +378,8 @@ def main() -> None:
     ap.add_argument("--out", default=str(DEFAULT_OUT), help="Parquet output path")
     ap.add_argument("--no-weather", action="store_true",
                     help="skip the DWD fetch (offline / quick structural check)")
+    ap.add_argument("--no-health", action="store_true",
+                    help="skip the RKI respiratory-illness fetch")
     args = ap.parse_args()
 
     obs = load_observations()
@@ -355,6 +398,11 @@ def main() -> None:
         print("\nskipping weather (--no-weather)")
     else:
         df = add_derived_weather(join_weather(df))
+
+    if args.no_health:
+        print("\nskipping RKI illness data (--no-health)")
+    else:
+        df = join_health(df)
 
     df = calendar_de.add_calendar_features(df, "planned_when")
     report(df)

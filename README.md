@@ -56,7 +56,10 @@ transit_logger/
 analysis/
   rail_baseline.py  # DB rail dataset: ground truth + the baseline every model must beat
   fetch_weather.py  # DWD hourly weather for Berlin (backfillable, fetched on demand)
-  build_dataset.py  # transit x weather x calendar -> data/dataset.parquet
+  fetch_health.py   # RKI weekly respiratory illness for Berlin (ARE, flu, RSV, COVID,
+                    #   wastewater, GrippeWeb Ost, SARI) -> data/health/; dated raw
+                    #   copies + source commit SHAs in data/health/raw/<date>/
+  build_dataset.py  # transit x weather x illness x calendar -> data/dataset.parquet
   calendar_de.py    # Berlin school holidays + German public holidays
 scripts/
   healthcheck.py          # data sanity + freshness report (also the 48h verification)
