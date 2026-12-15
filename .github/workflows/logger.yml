@@ -25,6 +25,7 @@ concurrency:
 
 permissions:
   contents: write             # needed to commit the data back
+  actions: write              # needed to queue the next run (self-chaining, below)
 
 jobs:
   poll:
@@ -41,6 +42,21 @@ jobs:
 
       - name: Install deps
         run: pip install -r requirements.txt
+
+      # Self-chaining, added 2026-12-15. Measured 10 Aug-15 Dec: the scheduler
+      # started a new run only every 13-18 hours in December, so with ~6-hour runs
+      # the logger was live only about 40 % of the time and daily departures fell
+      # from ~12,400 (W43) to ~6,300 (W50). Every run therefore queues its own
+      # successor as soon as it starts. The concurrency group keeps that run
+      # pending until this one ends, so the next one starts the moment this one
+      # finishes, whatever the cron does. A workflow_dispatch from GITHUB_TOKEN is
+      # one of the few events GitHub lets a workflow trigger. Only one pending run
+      # per group exists at a time (a newer trigger replaces it), so runs cannot
+      # pile up. The cron stays as a restart if the chain ever breaks.
+      - name: Queue the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run logger.yml --ref "${GITHUB_REF_NAME}" || echo "::warning::could not queue next run"
 
       # Poll in a loop for ~55 minutes, COMMITTING AFTER EVERY CYCLE.
       #
@@ -135,3 +151,11 @@ jobs:
           fi
           echo "all data pushed (${transient} transient push failure(s), all recovered)"
           exit 0
+
+      # Second link in the chain, in case the first dispatch was lost or replaced.
+      # Runs even if the poll step failed; a duplicate only replaces the pending run.
+      - name: Queue the next run (end)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run logger.yml --ref "${GITHUB_REF_NAME}" || echo "::warning::could not queue next run"
