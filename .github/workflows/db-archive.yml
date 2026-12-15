@@ -1,0 +1,54 @@
+name: db-archive
+
+# Monthly copy of Deutsche Bahn delay data (S-Bahn, regional, long-distance) for
+# our four hubs, from the public piebro/deutsche-bahn-data archive (CC BY 4.0).
+# The archive publishes last month's file around the 3rd, so this runs on the
+# 4th and again on the 10th in case it was late. Months already in data/db are
+# skipped, so extra runs cost nothing. See analysis/fetch_db_archive.py.
+
+on:
+  schedule:
+    - cron: "30 6 4,10 * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: db-archive
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            analysis
+            data/db
+            requirements.txt
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install httpx pyarrow pandas
+
+      - name: Fetch new months
+        run: python analysis/fetch_db_archive.py
+
+      - name: Commit
+        run: |
+          git config user.name "transit-logger[bot]"
+          git config user.email "transit-logger@users.noreply.github.com"
+          git add data/db
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "data: DB archive $(date -u +%Y-%m-%d) [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q && exit 0
+            sleep $(( (RANDOM % 10) + 5 ))
+          done
+          exit 1

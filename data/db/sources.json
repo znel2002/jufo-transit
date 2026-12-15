@@ -1,0 +1,30 @@
+{
+ "2026-08": {
+  "rows": 120011,
+  "archive_commit": "86a6e69ccd33d6f038a9e4b9bfeca4515a06e43a",
+  "fetched_at": "2026-12-15T15:31:16+00:00",
+  "source": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+  "license": "CC BY 4.0, data by Deutsche Bahn"
+ },
+ "2026-09": {
+  "rows": 123889,
+  "archive_commit": "86a6e69ccd33d6f038a9e4b9bfeca4515a06e43a",
+  "fetched_at": "2026-12-15T15:32:04+00:00",
+  "source": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+  "license": "CC BY 4.0, data by Deutsche Bahn"
+ },
+ "2026-10": {
+  "rows": 127549,
+  "archive_commit": "86a6e69ccd33d6f038a9e4b9bfeca4515a06e43a",
+  "fetched_at": "2026-12-15T15:33:57+00:00",
+  "source": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+  "license": "CC BY 4.0, data by Deutsche Bahn"
+ },
+ "2026-11": {
+  "rows": 116969,
+  "archive_commit": "86a6e69ccd33d6f038a9e4b9bfeca4515a06e43a",
+  "fetched_at": "2026-12-15T15:35:15+00:00",
+  "source": "https://huggingface.co/datasets/piebro/deutsche-bahn-data",
+  "license": "CC BY 4.0, data by Deutsche Bahn"
+ }
+}

@@ -6,6 +6,7 @@ data/*
 !data/observations/
 !data/gtfsrt/
 !data/fine/
+!data/db/
 
 __pycache__/
 *.pyc

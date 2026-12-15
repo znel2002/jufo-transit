@@ -59,6 +59,10 @@ analysis/
   fetch_health.py   # RKI weekly respiratory illness for Berlin (ARE, flu, RSV, COVID,
                     #   wastewater, GrippeWeb Ost, SARI) -> data/health/; dated raw
                     #   copies + source commit SHAs in data/health/raw/<date>/
+  fetch_db_archive.py  # DB S-Bahn/regional/long-distance delays at our four hubs from
+                    #   piebro/deutsche-bahn-data (CC BY 4.0) -> data/db/, one file per
+                    #   month; fills our logger gaps for DB trains. Runs monthly in
+                    #   .github/workflows/db-archive.yml
   build_dataset.py  # transit x weather x illness x calendar -> data/dataset.parquet
   calendar_de.py    # Berlin school holidays + German public holidays
 scripts/
