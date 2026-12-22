@@ -1,0 +1,1 @@
+{"cycle_at": "2026-12-22T08:10:22.984178+00:00", "duration_min": 65, "stops": [{"stop_id": "900100003", "status": "ok", "n": 233}, {"stop_id": "900023201", "status": "ok", "n": 261}, {"stop_id": "900120004", "status": "ok", "n": 98}, {"stop_id": "900003201", "status": "ok", "n": 219}], "n_rows": 811, "n_failed": 0}
