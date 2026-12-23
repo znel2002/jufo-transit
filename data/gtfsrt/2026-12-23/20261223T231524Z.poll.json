@@ -1,0 +1,1 @@
+{"feed_bytes": 5000313, "feed_timestamp": "2026-12-23T23:15:14+00:00", "trips_in_feed": 4920, "rows_kept": 549, "rows_with_delay": 439, "horizon_min": 65, "cycle_at": "2026-12-23T23:15:24.259951+00:00", "source": "vbb-gtfsrt", "status": "ok"}
