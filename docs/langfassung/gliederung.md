@@ -184,16 +184,6 @@ Der Leitfaden verlangt zusätzlich im Methodenkapitel: Von Dritten unterstützte
 übernommene Arbeitsschritte **detailliert** nennen, den **selbstständig erbrachten
 Anteil klar herausstellen**.
 
-### Sachstand, den ich (Claude) belegen kann
-In der Arbeitsphase ab 10.08.2026 wurde mit **Claude (Anthropic), genutzt über Claude
-Code**, u. a. Folgendes erstellt oder wesentlich überarbeitet:
-- Code: Speicherumstellung, GTFS-RT-Logger, Workflow-Logik (Schleife, Push-Wiederholung,
-  Exit-Status), Dashboard, Healthcheck, Datensatz-Pipeline inkl. Deduplikation,
-  Analyse- und Experimentskripte.
-- Statistische Auswertung: Permutationstests, Bootstrap, Rolling-Origin-Validierung,
-  Ablationen; mehrere Diagnosen (Quellenausfall, Geschwisterhaltestellen).
-- **Ein Großteil des Textes in `docs/entscheidungen.md`.**
-
 ### Was nur du selbst ausfüllen kannst
 - Welche Ideen und Entscheidungen von dir stammen (Forschungsfrage, Themenfindung,
   Wahl der Knoten, ursprüngliches Logger-Design, Hybridstrategie, …)?

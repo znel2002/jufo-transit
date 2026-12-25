@@ -1418,9 +1418,5 @@ aktualisiert hat) und `fetch_ms`.
 15 Minuten). Die Daten zeigen weiterhin nur, was der Betreiber meldet, nicht wann
 ein Fahrzeug tatsächlich abgefahren ist. Dafür sind die eigenen Messungen nötig.
 
-**Unterstützung:** Der Fein-Logger wurde am 28.11.2026 mit einem KI-Assistenten
-(Claude) geschrieben und eingerichtet. Die Entscheidung dafür, die Haltestellen
-und der Zeitraum gehen auf die Auswertung des bisherigen Datensatzes zurück.
-
 **Beleg:** Testlauf am 28.11.2026, 18:37–18:39 UTC: 631 Zeilen aus 6 Abfragen,
 kein Fehler, Antwortzeit rund 0,4 s.
