@@ -1,0 +1,38 @@
+Copyright (c) 2026 znel2002 (https://github.com/znel2002/jufo-transit)
+All rights reserved.
+
+ENGLISH
+
+1. This repository is public so that it can be read and so that the competition
+   jury can check the work. It is not open source and not open data.
+2. Without prior written permission you may not use, copy, download in bulk,
+   change, publish, share or sell the code, the texts or the collected dataset
+   (including the folders data/observations, data/gtfsrt and data/fine), or a
+   substantial part of it, or use it in other projects, papers, products or to
+   train models.
+3. The Jugend forscht jury and organisers may read, copy and run everything
+   needed to judge the project.
+4. Text and data mining is expressly reserved (Section 44b(3) of the German
+   Copyright Act, Article 4(3) of Directive (EU) 2019/790).
+5. Third-party material keeps its own licence and is not restricted by this
+   notice: for example Deutsche Bahn data from piebro/deutsche-bahn-data
+   (CC BY 4.0), the VBB real-time feed and weather and health data. You can get
+   these directly from their sources.
+6. This notice does not limit rights that the law or the GitHub Terms of
+   Service give you, such as viewing and forking this repository on GitHub.
+7. Everything is provided "as is", without any warranty.
+
+To ask for permission, open an issue in this repository.
+
+DEUTSCH
+
+Alle Rechte vorbehalten. Das Repository ist öffentlich, damit man es lesen und
+die Jury die Arbeit prüfen kann. Es ist weder Open Source noch Open Data. Ohne
+vorherige schriftliche Erlaubnis dürfen Code, Texte und der gesammelte Datensatz
+(auch wesentliche Teile davon) nicht genutzt, kopiert, verändert,
+veröffentlicht, weitergegeben oder in anderen Projekten verwendet werden. Die
+Jury und die Wettbewerbsleitung von Jugend forscht dürfen alles lesen, kopieren
+und ausführen, was sie zur Bewertung brauchen. Text und Data Mining ist
+ausdrücklich vorbehalten (§ 44b Abs. 3 UrhG). Material von Dritten behält seine
+eigene Lizenz. Gesetzliche Rechte und die Rechte aus den
+GitHub-Nutzungsbedingungen bleiben unberührt.

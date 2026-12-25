@@ -47,6 +47,11 @@ backend + `scripts/transit-logger.service` cover that path.)
 - **Data source:** the public `v6.bvg.transport.rest` API (community-run mirror of
   VBB/BVG real-time data) and VBB open GTFS. No private or paid access.
 
+## Licence — all rights reserved
+This is **not** open source or open data. Please don't use, copy or share the code or
+the collected dataset without written permission; see [LICENSE](LICENSE). To ask, open
+an issue. Third-party data keeps its own licence.
+
 ## Layout
 ```
 transit_logger/
